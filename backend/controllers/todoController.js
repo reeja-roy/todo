@@ -1,5 +1,9 @@
 import mongoose from "mongoose";
 import Todo from "../model/Todo.js";
+import sendEmail from "../utilities/sendEmail.js";
+import User from '../model/User.js';
+
+
 
 const parseDueDate = (dueDate) => {
   if (typeof dueDate !== "string" && !(dueDate instanceof Date)) {
@@ -34,6 +38,7 @@ export const addTodo = async (req, res) => {
       });
     }
 
+    // 1. Save Todo
     const todo = await Todo.create({
       title: title.trim(),
       description: description?.trim() ?? "",
@@ -41,13 +46,36 @@ export const addTodo = async (req, res) => {
       userId: req.user.id,
     });
 
-    res.status(201).json({
+    // 2. Send email notification
+    try {
+      const user = await User.findById(req.user.id).select("email");
+
+      if (user?.email) {
+        await sendEmail({
+          to: user.email,
+          title: todo.title,
+          description: todo.description,
+          dueDate: todo.dueDate.toLocaleDateString("en-IN"),
+        });
+
+        console.log("Todo notification email sent");
+      } else {
+        console.log("User email not found. Notification skipped.");
+      }
+    } catch (emailError) {
+      console.error("Todo email notification failed:", emailError.message);
+    }
+
+    // 3. Return successful response
+    return res.status(201).json({
       message: "Todo added successfully",
       todo,
     });
+
   } catch (error) {
     console.error("Add Todo Error:", error);
-    res.status(500).json({
+
+    return res.status(500).json({
       message: "Failed to add todo",
     });
   }
