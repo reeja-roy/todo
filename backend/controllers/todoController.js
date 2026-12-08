@@ -101,6 +101,7 @@ export const getTodos = async (req, res) => {
 };
 
 // UPDATE TODO
+
 export const updateTodo = async (req, res) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
@@ -119,6 +120,7 @@ export const updateTodo = async (req, res) => {
           message: "Title cannot be empty",
         });
       }
+
       updates.title = title.trim();
     }
 
@@ -128,6 +130,7 @@ export const updateTodo = async (req, res) => {
           message: "Description must be a string",
         });
       }
+
       updates.description = description.trim();
     }
 
@@ -137,6 +140,7 @@ export const updateTodo = async (req, res) => {
           message: "Completed must be a boolean",
         });
       }
+
       updates.completed = completed;
     }
 
@@ -150,6 +154,9 @@ export const updateTodo = async (req, res) => {
       }
 
       updates.dueDate = parsedDate;
+
+      // Allow a new notification for the updated due date
+      updates.notificationSent = false;
     }
 
     if (Object.keys(updates).length === 0) {
@@ -167,7 +174,7 @@ export const updateTodo = async (req, res) => {
       {
         new: true,
         runValidators: true,
-      },
+      }
     );
 
     if (!todo) {
@@ -176,17 +183,20 @@ export const updateTodo = async (req, res) => {
       });
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       message: "Todo updated successfully",
       todo,
     });
+
   } catch (error) {
     console.error("Update Todo Error:", error);
-    res.status(500).json({
+
+    return res.status(500).json({
       message: "Failed to update todo",
     });
   }
 };
+
 
 // DELETE TODO
 export const deleteTodo = async (req, res) => {

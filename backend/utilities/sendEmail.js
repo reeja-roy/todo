@@ -1,14 +1,12 @@
 
 import { Resend } from "resend";
 
-// Initialize Resend once
 if (!process.env.RESEND_API_KEY) {
   throw new Error("RESEND_API_KEY is missing");
 }
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
-// Escape HTML to prevent HTML injection
 const escapeHtml = (value = "") => {
   const entities = {
     "&": "&amp;",
@@ -21,35 +19,60 @@ const escapeHtml = (value = "") => {
   return String(value).replace(/[&<>"']/g, (char) => entities[char]);
 };
 
-const sendEmail = async ({ to, title, description, dueDate }) => {
+const sendEmail = async ({
+  to,
+  title,
+  description,
+  dueDate,
+  type = "created",
+}) => {
   if (!to || !title || !dueDate) {
     throw new Error("Recipient, title and due date are required");
   }
+
+  const isDueReminder = type === "due";
 
   const safeTitle = escapeHtml(title);
   const safeDescription = escapeHtml(
     description || "No description provided"
   );
-  const safeDueDate = escapeHtml(dueDate);
+
+  const safeDueDate = escapeHtml(
+    new Date(dueDate).toLocaleString("en-IN", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    })
+  );
+
+  const subject = isDueReminder
+    ? `Todo Due Reminder: ${title}`
+    : `New Todo Created: ${title}`;
+
+  const heading = isDueReminder
+    ? "Your Todo Is Due!"
+    : "New Todo Created!";
+
+  const message = isDueReminder
+    ? "Your todo has reached its due date. Please complete it as soon as possible."
+    : "Your todo has been successfully added.";
 
   const { data, error } = await resend.emails.send({
     from: process.env.EMAIL_FROM,
     to: [to],
+    subject,
 
-    subject: `New Todo Created: ${title}`,
-
-    // Plain-text version
     text: `
-Your Todo has been successfully created!
+${heading}
+
+${message}
 
 Title: ${title}
 Description: ${description || "No description provided"}
 Due Date: ${dueDate}
 
-Good luck completing your task!
+This is an automated notification from Todo App.
     `,
 
-    // HTML version
     html: `
       <div style="
         font-family: Arial, sans-serif;
@@ -58,9 +81,9 @@ Good luck completing your task!
         padding: 25px;
         color: #333;
       ">
-        <h2>New Todo Created!</h2>
+        <h2>${heading}</h2>
 
-        <p>Your Todo has been successfully added.</p>
+        <p>${message}</p>
 
         <div style="
           background: #f4f4f4;
@@ -80,10 +103,8 @@ Good luck completing your task!
           </p>
         </div>
 
-        <p>Good luck completing your task!</p>
-
         <p style="font-size: 12px; color: #888;">
-          This is an automated notification from Todo App.
+          Automated notification from Todo App.
         </p>
       </div>
     `,
@@ -97,6 +118,7 @@ Good luck completing your task!
   console.log("Email accepted by Resend:", {
     id: data.id,
     recipient: to,
+    type,
   });
 
   return data;

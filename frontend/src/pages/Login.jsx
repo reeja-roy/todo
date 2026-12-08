@@ -34,7 +34,7 @@ const Login = () => {
       <div className="bg-white w-full max-w-md p-8 rounded-2xl shadow-lg">
 
         <h1 className="text-3xl font-bold text-center text-gray-800">
-          Welcome Back
+          Welcome !
         </h1>
 
         <p className="text-gray-500 text-center mt-2 mb-8">
@@ -95,7 +95,7 @@ const Login = () => {
             to="/register"
             className="text-blue-600 font-semibold hover:underline"
           >
-            Register
+            Register here
           </Link>
         </p>
 

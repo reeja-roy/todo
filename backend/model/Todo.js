@@ -29,8 +29,12 @@ const todoSchema = new mongoose.Schema(
       required: true,
       index: true,
     },
+    notificationSent: {
+      type: Boolean,
+      default: false,
+    },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const Todo = mongoose.model("Todo", todoSchema);
