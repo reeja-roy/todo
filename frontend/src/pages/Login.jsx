@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/authContext";
@@ -30,9 +29,7 @@ const Login = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-100 px-4">
-
       <div className="bg-white w-full max-w-md p-8 rounded-2xl shadow-lg">
-
         <h1 className="text-3xl font-bold text-center text-gray-800">
           Welcome !
         </h1>
@@ -48,11 +45,8 @@ const Login = () => {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-5">
-
           <div>
-            <label className="block text-sm font-semibold mb-2">
-              Email
-            </label>
+            <label className="block text-sm font-semibold mb-2">Email</label>
 
             <input
               type="email"
@@ -65,9 +59,7 @@ const Login = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold mb-2">
-              Password
-            </label>
+            <label className="block text-sm font-semibold mb-2">Password</label>
 
             <input
               type="password"
@@ -86,7 +78,6 @@ const Login = () => {
           >
             {loading ? "Logging in..." : "Login"}
           </button>
-
         </form>
 
         <p className="text-center text-gray-500 text-sm mt-6">
@@ -98,7 +89,14 @@ const Login = () => {
             Register here
           </Link>
         </p>
-
+        <div className="text-right">
+          <Link
+            to="/forgot-password"
+            className="text-sm text-blue-600 hover:underline"
+          >
+            Forgot Password?
+          </Link>
+        </div>
       </div>
     </div>
   );

@@ -1,4 +1,3 @@
-
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import { AuthProvider } from "./context/AuthContext";
@@ -9,6 +8,8 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import TodoList from "./pages/TodoList";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 
 const AppRoutes = () => {
   const { isAuthenticated } = useAuth();
@@ -18,18 +19,13 @@ const AppRoutes = () => {
       <Route
         path="/"
         element={
-          <Navigate
-            to={isAuthenticated ? "/todos" : "/login"}
-            replace
-          />
+          <Navigate to={isAuthenticated ? "/todos" : "/login"} replace />
         }
       />
 
       <Route
         path="/login"
-        element={
-          isAuthenticated ? <Navigate to="/todos" replace /> : <Login />
-        }
+        element={isAuthenticated ? <Navigate to="/todos" replace /> : <Login />}
       />
 
       <Route
@@ -44,6 +40,10 @@ const AppRoutes = () => {
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
+
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+
+      <Route path="/reset-password/:token" element={<ResetPassword />} />
     </Routes>
   );
 };
